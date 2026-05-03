@@ -82,7 +82,10 @@ def run_mutation(
     genome = genome.upper()
     qc = build_genome_mutation_circuit(genome)
     backend = AerSimulator()
-    tqc = transpile(qc, backend)
+    # Jangan memanggil transpile(..., backend): AerSimulator di beberapa setup
+    # (mis. Colab) membawa coupling_map terbatas (~29 qubit), sehingga sirkuit
+    # 4×N (N>7) memicu CircuitTooWideForTarget. Transpile tanpa target = layout bebas.
+    tqc = transpile(qc, optimization_level=0)
     run_kw: dict = {"shots": shots}
     if seed_simulator is not None:
         run_kw["seed_simulator"] = seed_simulator
